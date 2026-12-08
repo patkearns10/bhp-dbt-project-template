@@ -1,0 +1,17 @@
+version: 2
+
+# In a real project, staging models read raw tables through source().
+# The template uses seeds so that it builds without any raw data. Replace the
+# seeds with a source definition like the one below.
+#
+# sources:
+#   - name: example_source
+#     description: One line on the system this data comes from.
+#     database: "{{ env_var('DBT_SOURCE_DATABASE', 'RAW') }}"
+#     schema: EXAMPLE_SOURCE
+#     tables:
+#       - name: equipment
+#         description: Equipment register, one row per piece of equipment.
+#
+# Do not declare a table that another dbt project builds as a source. Ask
+# the producing project to make the model public and use a cross-project ref.

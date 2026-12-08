@@ -1,0 +1,16 @@
+# Used by the GitLab pipeline and local runs to parse the project.
+# `dbt parse` does not connect to Snowflake, so the defaults below are
+# placeholders. The dbt platform does not read this file.
+bhp_project_template:
+  target: ci
+  outputs:
+    ci:
+      type: snowflake
+      account: "{{ env_var('SNOWFLAKE_ACCOUNT', 'placeholder') }}"
+      user: "{{ env_var('SNOWFLAKE_USER', 'placeholder') }}"
+      password: "{{ env_var('SNOWFLAKE_PASSWORD', 'placeholder') }}"
+      role: "{{ env_var('SNOWFLAKE_ROLE', 'placeholder') }}"
+      database: "{{ env_var('SNOWFLAKE_DATABASE', 'placeholder') }}"
+      warehouse: "{{ env_var('SNOWFLAKE_WAREHOUSE', 'placeholder') }}"
+      schema: "{{ env_var('SNOWFLAKE_SCHEMA', 'placeholder') }}"
+      threads: 4

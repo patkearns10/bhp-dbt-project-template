@@ -1,0 +1,7 @@
+version: 2
+
+seeds:
+  - name: raw_equipment
+    description: Example raw equipment register. It stands in for a source table so the template builds on its own.
+  - name: raw_equipment_event
+    description: Example raw equipment events. It stands in for a source table so the template builds on its own.

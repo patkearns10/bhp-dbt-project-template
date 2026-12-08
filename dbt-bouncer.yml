@@ -1,0 +1,58 @@
+# dbt-bouncer reads target/manifest.json, so run `dbt parse` first.
+# Every check starts as a warning. Change `severity` to `error` on the
+# date the platform team agrees for it to block a merge.
+dbt_artifacts_dir: target
+
+manifest_checks:
+  # Naming: model names follow the layer.
+  - name: check_model_names
+    description: Staging models start with stg_.
+    include: ^models/staging
+    model_name_pattern: ^stg_
+    severity: warn
+  - name: check_model_names
+    description: Intermediate models start with int_.
+    include: ^models/intermediate
+    model_name_pattern: ^int_
+    severity: warn
+  - name: check_model_names
+    description: Mart models start with fct_, dim_ or sv_.
+    include: ^models/marts
+    model_name_pattern: ^(fct_|dim_|sv_)
+    severity: warn
+
+  # Description and owner.
+  - name: check_model_description_populated
+    description: Every model has a description.
+    severity: warn
+  - name: check_model_has_group
+    description: Every model sits in a group, so it has a named owner.
+    severity: warn
+
+  # Primary key.
+  - name: check_model_has_unique_test
+    description: Every model has a uniqueness test on its primary key.
+    severity: warn
+
+  # Contracts.
+  - name: check_model_contract_enforced_for_public_model
+    description: Public models have an enforced contract.
+    severity: warn
+
+  # No source() on a table that another dbt project builds.
+  # CONFORMED_ and QA_ schemas are built by dbt projects, so a source that
+  # points at one is a hidden link to another project. Ask the producing
+  # project to make the model public and use a cross-project ref instead.
+  # This is a rough rule: it goes by schema name, not by who builds the table.
+  - name: check_lineage_permitted_upstream_sources
+    description: Sources must not point at CONFORMED_ or QA_ schemas, which other dbt projects build.
+    schema_pattern: (?i)^(?!conformed_|qa_)
+    severity: warn
+
+  # Snowflake tags. Uncomment and list the tag keys BHP requires in meta.
+  # - name: check_model_has_meta_keys
+  #   description: Required Snowflake tags are present in meta.
+  #   include: ^models/marts
+  #   keys:
+  #     - database_tags
+  #   severity: warn

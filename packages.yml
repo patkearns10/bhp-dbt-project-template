@@ -1,0 +1,5 @@
+# The shared BHP package carries the query comment macro. Replace <bhp-org>
+# with the GitLab group that hosts it, uncomment, then run `dbt deps`.
+packages: []
+#   - git: "https://gitlab.com/<bhp-org>/bhp-dbt-shared.git"
+#     revision: v1.0.0

@@ -1,0 +1,24 @@
+version: 2
+
+models:
+  - name: stg_example_source__equipment
+    description: Equipment register, renamed and typed. One row per piece of equipment.
+    columns:
+      - name: equipment_id
+        description: Primary key.
+        data_tests:
+          - unique
+          - not_null
+
+  - name: stg_example_source__equipment_event
+    description: Equipment events, renamed and typed. One row per event.
+    columns:
+      - name: event_id
+        description: Primary key.
+        data_tests:
+          - unique
+          - not_null
+      - name: equipment_id
+        description: The equipment the event belongs to.
+        data_tests:
+          - not_null

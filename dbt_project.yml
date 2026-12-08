@@ -1,0 +1,41 @@
+name: bhp_project_template
+version: "1.0.0"
+config-version: 2
+
+# The dbt platform ignores this key. It is only used by the GitLab pipeline
+# and local runs, which read ci/profiles.yml.
+profile: bhp_project_template
+
+model-paths: ["models"]
+seed-paths: ["seeds"]
+macro-paths: ["macros"]
+test-paths: ["tests"]
+analysis-paths: ["analyses"]
+snapshot-paths: ["snapshots"]
+
+clean-targets:
+  - target
+  - dbt_packages
+
+# Uncomment once the shared package is installed (see packages.yml).
+# Set owner to the owning team of this project.
+# query-comment:
+#   comment: "{{ bhp_dbt_shared.query_comment(node, owner='<owning-team>') }}"
+#   append: true
+
+models:
+  bhp_project_template:
+    +group: example_team
+    staging:
+      +materialized: view
+      +access: private
+    intermediate:
+      +materialized: view
+      +access: private
+    marts:
+      +materialized: table
+      +access: protected
+
+seeds:
+  bhp_project_template:
+    +group: example_team

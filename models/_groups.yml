@@ -1,0 +1,9 @@
+version: 2
+
+# One group per owning team. Every model belongs to a group, so every model
+# has a named owner.
+groups:
+  - name: example_team
+    owner:
+      name: Example team
+      email: example.team@bhp.com

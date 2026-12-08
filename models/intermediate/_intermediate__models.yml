@@ -1,0 +1,11 @@
+version: 2
+
+models:
+  - name: int_equipment_event__durations
+    description: Equipment events with their duration in minutes. One row per event.
+    columns:
+      - name: event_id
+        description: Primary key.
+        data_tests:
+          - unique
+          - not_null

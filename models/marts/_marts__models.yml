@@ -1,0 +1,49 @@
+version: 2
+
+models:
+  # A public model is one that other projects may read with a cross-project
+  # ref. It needs a contract, so a breaking change fails the build.
+  - name: dim_equipment
+    description: Equipment dimension. One row per piece of equipment.
+    config:
+      access: public
+      contract:
+        enforced: true
+    columns:
+      - name: equipment_id
+        description: Primary key.
+        data_type: number
+        constraints:
+          - type: not_null
+        data_tests:
+          - unique
+          - not_null
+      - name: equipment_name
+        description: Display name of the equipment.
+        data_type: varchar
+      - name: equipment_type
+        description: Type of equipment, such as haul_truck or excavator.
+        data_type: varchar
+      - name: site_code
+        description: Site the equipment is assigned to.
+        data_type: varchar
+      - name: commissioned_date
+        description: Date the equipment entered service.
+        data_type: date
+
+  - name: fct_equipment_event
+    description: Equipment events with duration and site. One row per event.
+    columns:
+      - name: event_id
+        description: Primary key.
+        data_tests:
+          - unique
+          - not_null
+      - name: equipment_id
+        description: The equipment the event belongs to.
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_equipment')
+                field: equipment_id

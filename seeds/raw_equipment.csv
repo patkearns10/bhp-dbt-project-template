@@ -1,0 +1,4 @@
+equipment_id,equipment_name,equipment_type,site_code,commissioned_date
+1001,Haul truck 01,haul_truck,SITE_A,2019-03-01
+1002,Haul truck 02,haul_truck,SITE_A,2020-07-15
+1003,Excavator 01,excavator,SITE_B,2018-11-20

@@ -1,0 +1,9 @@
+# Replace the placeholders with GitLab users or groups.
+# The platform team owns the files that every project shares.
+*                         @<owning-team>
+dbt_project.yml           @<platform-team>
+packages.yml              @<platform-team>
+dbt-bouncer.yml           @<platform-team>
+.pre-commit-config.yaml   @<platform-team>
+.gitlab-ci.yml            @<platform-team>
+.sqlfluff                 @<platform-team>

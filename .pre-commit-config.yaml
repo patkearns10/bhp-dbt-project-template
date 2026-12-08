@@ -1,0 +1,34 @@
+# Install once with `pre-commit install`. Run by hand with
+# `pre-commit run --all-files`.
+repos:
+  - repo: https://github.com/pre-commit/pre-commit-hooks
+    rev: v5.0.0
+    hooks:
+      - id: trailing-whitespace
+      - id: end-of-file-fixer
+      - id: check-yaml
+      - id: check-merge-conflict
+      - id: check-added-large-files
+
+  - repo: https://github.com/adrienverge/yamllint
+    rev: v1.38.0
+    hooks:
+      - id: yamllint
+        args: [--strict]
+
+  - repo: https://github.com/sqlfluff/sqlfluff
+    rev: 4.6.0
+    hooks:
+      - id: sqlfluff-lint
+        files: ^models/
+
+  # Needs target/manifest.json: run `dbt parse` before committing.
+  - repo: local
+    hooks:
+      - id: dbt-bouncer
+        name: dbt-bouncer
+        entry: dbt-bouncer run --config-file dbt-bouncer.yml
+        language: python
+        additional_dependencies: ["dbt-bouncer==4.8.0"]
+        pass_filenames: false
+        always_run: true
