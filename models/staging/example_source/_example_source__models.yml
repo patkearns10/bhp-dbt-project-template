@@ -5,16 +5,24 @@ models:
     description: Equipment register, renamed and typed. One row per piece of equipment.
     columns:
       - name: equipment_id
-        description: Primary key.
+        description: Primary key. Identifier of the piece of equipment.
         data_tests:
           - unique
           - not_null
+      - name: equipment_name
+        description: Display name of the equipment.
+      - name: equipment_type
+        description: Type of equipment, such as haul_truck or excavator.
+      - name: site_code
+        description: Site the equipment is assigned to.
+      - name: commissioned_date
+        description: Date the equipment entered service.
 
   - name: stg_example_source__equipment_event
     description: Equipment events, renamed and typed. One row per event.
     columns:
       - name: event_id
-        description: Primary key.
+        description: Primary key. Identifier of the event.
         data_tests:
           - unique
           - not_null
@@ -22,3 +30,9 @@ models:
         description: The equipment the event belongs to.
         data_tests:
           - not_null
+      - name: event_type
+        description: What the equipment was doing, such as operating, delay or maintenance.
+      - name: event_started_at
+        description: When the event started.
+      - name: event_ended_at
+        description: When the event ended.

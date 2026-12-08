@@ -4,7 +4,7 @@ config-version: 2
 
 # The dbt platform ignores this key. It is only used by the GitLab pipeline
 # and local runs, which read ci/profiles.yml.
-profile: bhp_project_template
+profile: snowflake
 
 model-paths: ["models"]
 seed-paths: ["seeds"]
@@ -28,13 +28,14 @@ models:
     +group: example_team
     staging:
       +materialized: view
-      +access: private
     intermediate:
       +materialized: view
-      +access: private
     marts:
       +materialized: table
-      +access: protected
+      # Marts are the models other projects may read. Each one needs a contract.
+      +access: public
+    utilities:
+      +materialized: table
 
 seeds:
   bhp_project_template:

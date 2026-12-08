@@ -1,49 +1,141 @@
 version: 2
 
+# Marts are public: other projects may read them with a cross-project ref.
+# A public model needs a contract, so a breaking change fails the build.
+# Each mart is also a semantic model, with its metrics defined beside it.
 models:
-  # A public model is one that other projects may read with a cross-project
-  # ref. It needs a contract, so a breaking change fails the build.
   - name: dim_equipment
     description: Equipment dimension. One row per piece of equipment.
     config:
-      access: public
       contract:
         enforced: true
+    semantic_model:
+      enabled: true
+    agg_time_dimension: commissioned_date
     columns:
       - name: equipment_id
-        description: Primary key.
-        data_type: number
+        description: Primary key. Identifier of the piece of equipment.
+        data_type: number(38, 0)
         constraints:
           - type: not_null
         data_tests:
           - unique
           - not_null
+        entity:
+          type: primary
+          name: equipment
       - name: equipment_name
         description: Display name of the equipment.
         data_type: varchar
+        dimension:
+          type: categorical
       - name: equipment_type
         description: Type of equipment, such as haul_truck or excavator.
         data_type: varchar
+        dimension:
+          type: categorical
       - name: site_code
         description: Site the equipment is assigned to.
         data_type: varchar
+        dimension:
+          type: categorical
       - name: commissioned_date
         description: Date the equipment entered service.
         data_type: date
+        granularity: day
+        dimension:
+          type: time
+    metrics:
+      - name: equipment_count
+        label: Equipment count
+        description: Number of pieces of equipment, by the date they entered service.
+        type: simple
+        agg: count_distinct
+        expr: equipment_id
 
   - name: fct_equipment_event
     description: Equipment events with duration and site. One row per event.
+    config:
+      contract:
+        enforced: true
+    semantic_model:
+      enabled: true
+    agg_time_dimension: event_date
     columns:
       - name: event_id
-        description: Primary key.
+        description: Primary key. Identifier of the event.
+        data_type: number(38, 0)
+        constraints:
+          - type: not_null
         data_tests:
           - unique
           - not_null
+        entity:
+          type: primary
+          name: equipment_event
       - name: equipment_id
         description: The equipment the event belongs to.
+        data_type: number(38, 0)
         data_tests:
           - not_null
           - relationships:
               arguments:
                 to: ref('dim_equipment')
                 field: equipment_id
+        entity:
+          type: foreign
+          name: equipment
+      - name: site_code
+        description: Site the equipment was assigned to.
+        data_type: varchar
+      - name: event_type
+        description: What the equipment was doing, such as operating, delay or maintenance.
+        data_type: varchar
+        dimension:
+          type: categorical
+      - name: event_date
+        description: The day the event started. Metrics are reported by this date.
+        data_type: date
+        granularity: day
+        dimension:
+          type: time
+      - name: event_started_at
+        description: When the event started.
+        data_type: timestamp_ntz
+      - name: event_ended_at
+        description: When the event ended.
+        data_type: timestamp_ntz
+      - name: event_duration_minutes
+        description: Length of the event in whole minutes.
+        data_type: number(38, 0)
+    metrics:
+      - name: equipment_event_count
+        label: Equipment event count
+        description: Number of equipment events.
+        type: simple
+        agg: count
+        expr: event_id
+      - name: event_minutes
+        label: Event minutes
+        description: Total minutes across all equipment events.
+        type: simple
+        agg: sum
+        expr: event_duration_minutes
+      - name: operating_minutes
+        label: Operating minutes
+        description: Total minutes the equipment spent operating.
+        type: simple
+        agg: sum
+        expr: case when event_type = 'operating' then event_duration_minutes else 0 end
+      - name: delay_minutes
+        label: Delay minutes
+        description: Total minutes the equipment spent in delay.
+        type: simple
+        agg: sum
+        expr: case when event_type = 'delay' then event_duration_minutes else 0 end
+      - name: operating_time_share
+        label: Operating time share
+        description: Operating minutes as a share of all event minutes.
+        type: ratio
+        numerator: operating_minutes
+        denominator: event_minutes

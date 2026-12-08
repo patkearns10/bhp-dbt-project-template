@@ -1,0 +1,15 @@
+version: 2
+
+models:
+  # The Semantic Layer needs a time spine to calculate metrics over time.
+  - name: metricflow_time_spine
+    description: One row per day from 1 January 2015, for 20 years. Used by the Semantic Layer.
+    time_spine:
+      standard_granularity_column: date_day
+    columns:
+      - name: date_day
+        description: Primary key. The calendar day.
+        granularity: day
+        data_tests:
+          - unique
+          - not_null

@@ -25,6 +25,9 @@ manifest_checks:
   - name: check_model_description_populated
     description: Every model has a description.
     severity: warn
+  - name: check_model_column_description_populated
+    description: Every column listed for a model has a description.
+    severity: warn
   - name: check_model_has_group
     description: Every model sits in a group, so it has a named owner.
     severity: warn

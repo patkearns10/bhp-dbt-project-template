@@ -10,8 +10,9 @@ It targets Snowflake, GitLab and the dbt platform.
 |---|---|
 | `dbt_project.yml` | Default materialisation, access and group for each layer. The shared query comment block is here, commented out until the shared package is installed |
 | `models/staging/` | One folder per source system. Models start with `stg_` and are views |
-| `models/intermediate/` | Models start with `int_` and are private to this project |
-| `models/marts/` | Models start with `fct_`, `dim_` or `sv_`. `dim_equipment` shows a public model with a contract |
+| `models/intermediate/` | Models start with `int_` |
+| `models/marts/` | Models start with `fct_`, `dim_` or `sv_`. Every mart is public, has a contract, and is a semantic model with its metrics defined beside it |
+| `models/utilities/` | The time spine the Semantic Layer needs |
 | `models/_groups.yml` | The owning team. Every model belongs to a group |
 | `seeds/` | Two small example files, so the template builds without any raw data |
 | `dbt-bouncer.yml` | The standards checks. Each one starts as a warning |
@@ -28,6 +29,7 @@ It targets Snowflake, GitLab and the dbt platform.
 |---|---|
 | Model names follow the layer | dbt-bouncer `check_model_names` |
 | Every model has a description | dbt-bouncer `check_model_description_populated` |
+| Every listed column has a description | dbt-bouncer `check_model_column_description_populated` |
 | Every model sits in a group with an owner | dbt-bouncer `check_model_has_group` |
 | Every model has a primary-key test | dbt-bouncer `check_model_has_unique_test` |
 | Public models have an enforced contract | dbt-bouncer `check_model_contract_enforced_for_public_model` |
@@ -41,6 +43,12 @@ The source rule goes by schema name. It warns when a model reads a source in a s
 One standard is not checked yet:
 
 - **Snowflake tags in `meta`.** There is a commented-out check in `dbt-bouncer.yml`. Fill in the tag keys BHP requires, then uncomment it.
+
+## Access, contracts and metrics
+
+- **Access.** Marts are `public`, set once in `dbt_project.yml`, so other projects can read them with a cross-project `ref()`. Staging, intermediate and utility models keep dbt's default, `protected`: any model in this project can read them, and no other project can.
+- **Contracts.** Because every mart is public, every mart needs an enforced contract, with a data type on each column.
+- **Semantic models and metrics.** Each mart's YAML turns it into a semantic model: `semantic_model`, an `agg_time_dimension`, entities and dimensions on the columns, and a `metrics` list. This is the latest Semantic Layer YAML spec, which needs dbt v2 or dbt 1.12 and later. The example metrics are `equipment_count`, `equipment_event_count`, `event_minutes`, `operating_minutes`, `delay_minutes` and the ratio `operating_time_share`.
 
 ## Start a new project from it
 
@@ -94,9 +102,11 @@ On dbt v2, `dbt lint` replaces SQLFluff and dbt Checks can replace dbt-bouncer. 
 
 On 8 December 2026, with dbt-core 1.12.8, dbt-snowflake 1.12.6, dbt-bouncer 4.8.0, SQLFluff 4.6.0 and yamllint 1.38.0:
 
-- `dbt parse` succeeds.
+- `dbt parse` succeeds, and registers two semantic models and six metrics.
 - dbt-bouncer passes all checks, and flags a badly named model with no description or test.
 - The source rule flags sources in `QA_` and `conformed_` schemas, in either letter case, and passes a source in a raw schema.
 - `pre-commit run --all-files` passes.
 
-Not tested: building the models in Snowflake, and running `.gitlab-ci.yml` in GitLab.
+An earlier version, before the semantic models, metrics, time spine and the contract on `fct_equipment_event` were added, also built in Snowflake on dbt 2.0.9 (Fusion).
+
+Not tested: building the current version in Snowflake, querying the metrics through the Semantic Layer, and running `.gitlab-ci.yml` in GitLab.

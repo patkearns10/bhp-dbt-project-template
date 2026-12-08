@@ -3,5 +3,28 @@ version: 2
 seeds:
   - name: raw_equipment
     description: Example raw equipment register. It stands in for a source table so the template builds on its own.
+    columns:
+      - name: equipment_id
+        description: Identifier of the piece of equipment.
+      - name: equipment_name
+        description: Display name of the equipment.
+      - name: equipment_type
+        description: Type of equipment, such as haul_truck or excavator.
+      - name: site_code
+        description: Site the equipment is assigned to.
+      - name: commissioned_date
+        description: Date the equipment entered service.
+
   - name: raw_equipment_event
     description: Example raw equipment events. It stands in for a source table so the template builds on its own.
+    columns:
+      - name: event_id
+        description: Identifier of the event.
+      - name: equipment_id
+        description: The equipment the event belongs to.
+      - name: event_type
+        description: What the equipment was doing, such as operating, delay or maintenance.
+      - name: event_started_at
+        description: When the event started.
+      - name: event_ended_at
+        description: When the event ended.

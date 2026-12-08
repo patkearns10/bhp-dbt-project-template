@@ -5,7 +5,17 @@ models:
     description: Equipment events with their duration in minutes. One row per event.
     columns:
       - name: event_id
-        description: Primary key.
+        description: Primary key. Identifier of the event.
         data_tests:
           - unique
           - not_null
+      - name: equipment_id
+        description: The equipment the event belongs to.
+      - name: event_type
+        description: What the equipment was doing, such as operating, delay or maintenance.
+      - name: event_started_at
+        description: When the event started.
+      - name: event_ended_at
+        description: When the event ended.
+      - name: event_duration_minutes
+        description: Length of the event in whole minutes.
