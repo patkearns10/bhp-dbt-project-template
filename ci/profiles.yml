@@ -1,7 +1,7 @@
 # Used by the GitLab pipeline and local runs to parse the project.
 # `dbt parse` does not connect to Snowflake, so the defaults below are
 # placeholders. The dbt platform does not read this file.
-bhp_project_template:
+snowflake:
   target: ci
   outputs:
     ci:

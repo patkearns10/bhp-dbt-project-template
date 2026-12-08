@@ -53,7 +53,7 @@ One standard is not checked yet:
 ## Start a new project from it
 
 1. Create the repository from this template.
-2. In `dbt_project.yml`, change `name`, `profile` and the two `bhp_project_template:` keys to your project name. Change the profile name in `ci/profiles.yml` to match.
+2. In `dbt_project.yml`, change `name` and the two `bhp_project_template:` keys to your project name, and set `project-id` under `dbt-cloud` to your dbt platform project. The `profile` name must match the one in `ci/profiles.yml`; both are `snowflake`.
 3. In `models/_groups.yml`, replace `example_team` with your owning team, and update `+group` in `dbt_project.yml`.
 4. In `CODEOWNERS`, replace the placeholders.
 5. In `packages.yml`, point the shared package at its GitLab location and uncomment it. Then uncomment the `query-comment` block in `dbt_project.yml` and set `owner`.

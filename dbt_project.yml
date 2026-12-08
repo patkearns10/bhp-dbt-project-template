@@ -6,6 +6,11 @@ config-version: 2
 # and local runs, which read ci/profiles.yml.
 profile: snowflake
 
+# Links the project to a dbt platform project, for the dbt CLI and
+# `dbt sl validate`. Replace the ID with your own project's.
+dbt-cloud:
+  project-id: 622296
+
 model-paths: ["models"]
 seed-paths: ["seeds"]
 macro-paths: ["macros"]
